@@ -4,10 +4,6 @@
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const adminPin = process.env.ADMIN_PIN;
-  if (adminPin && req.headers["x-admin-pin"] !== adminPin) {
-    return res.status(401).json({ error: "PIN akses salah atau belum dimasukkan" });
-  }
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) {
@@ -154,3 +150,4 @@
     return res.status(500).json({ error: "Kesalahan server" });
   }
 };
+

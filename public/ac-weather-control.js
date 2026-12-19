@@ -218,13 +218,13 @@ function getAdminPin(forcePrompt = false) {
         const response = await fetch("/api/ac-command", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json", "x-admin-pin": getAdminPin()
+            "Content-Type": "application/json"
           },
           body: JSON.stringify(payload),
           signal: controller.signal
         });
         const result = await response.json();
-        if (response.status === 401) { localStorage.removeItem("smart_ac_pin"); alert("PIN Akses salah! Silakan masukkan ulang PIN."); throw new Error("PIN salah"); } if (!response.ok) throw new Error(result.error || "Permintaan gagal");
+        if (!response.ok) throw new Error(result.error || "Permintaan gagal");
         return true;
       } catch (error) {
         console.error("Gagal mengirim perintah:", error);
@@ -503,7 +503,7 @@ function getAdminPin(forcePrompt = false) {
           const res = await fetch("/api/ac-command", {
             method: "POST",
             headers: {
-              "Content-Type": "application/json", "x-admin-pin": getAdminPin()
+              "Content-Type": "application/json"
             },
             body: JSON.stringify(payload)
           });
@@ -576,4 +576,5 @@ function getAdminPin(forcePrompt = false) {
     document.addEventListener("DOMContentLoaded", init, { once: true });
   } else init();
 })();
+
 
