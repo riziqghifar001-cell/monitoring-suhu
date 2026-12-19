@@ -1,4 +1,4 @@
-#include <WiFi.h>
+﻿#include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <DHT.h>
@@ -326,8 +326,7 @@ bool validasiTimerGuard(bool dayaBaru, uint8_t modeBaru) {
   }
 
   // Proteksi 2: Kompresor baru boleh ON jika sebelumnya sudah mati minimal 5 menit (MIN_COOL_OFF_MS)
-  if (kompresorAkanAktif && !kompresorDiperkirakanAktif) {
-    if (now - waktuKompresorBerhenti < MIN_COOL_OFF_MS) {
+  if (kompresorAkanAktif && !kompresorDiperkirakanAktif && waktuKompresorBerhenti > 0) { if (now - waktuKompresorBerhenti < MIN_COOL_OFF_MS) {
       return false; // Tolak! Mencegah short-cycle kompresor
     }
   }
@@ -893,7 +892,6 @@ bool laporStatus() {
 }
 
 void pollingPerintah() {
-  if (perluLapor) return;
 
   JsonDocument request;
   request["action"] = "get_state";
@@ -1220,7 +1218,7 @@ void prosesSerial() {
       if (kompresorDiperkirakanAktif) waktuMulaiKompresor = millis();
     } else {
       waktuMulaiDayaOFF = millis();
-      if (kompresorDiperkirakanAktif) waktuKompresorBerhenti = millis();
+      if (kompresorDiperkirakanAktif) waktuKompresorBerhenti = 0;
       kompresorDiperkirakanAktif = false;
     }
     irTertunda = false;
@@ -1365,7 +1363,7 @@ void setup() {
   }
   timerDayaDiinisialisasi = true;
   waktuMulaiMode = millis();
-  waktuKompresorBerhenti = millis();
+  waktuKompresorBerhenti = 0;
   if (kompresorDiperkirakanAktif) waktuMulaiKompresor = millis();
 
   configTzTime("WIB-7", "pool.ntp.org", "time.google.com");
@@ -1460,3 +1458,4 @@ void loop() {
 
   delay(2);
 }
+

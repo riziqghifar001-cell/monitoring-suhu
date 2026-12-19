@@ -125,7 +125,7 @@
     weatherPanel.innerHTML = `
       <div class="weather-heading" style="display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--panel-border); border-radius:16px; padding:20px 24px; margin-bottom:16px;">
         <div>
-          <p class="eyebrow">OPEN-METEO · SURAKARTA</p>
+          <p class="eyebrow">OPEN-METEO · PUCANGAN, KARTASURA</p>
           <h2 style="margin:2px 0;">Cuaca di luar</h2>
         </div>
         <span id="weather-indicator" class="weather-indicator">Memuat...</span>
@@ -133,13 +133,13 @@
 
       <div class="weather-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
         <article class="weather-card outdoor" style="background:var(--panel); border:1px solid var(--panel-border); border-radius:16px; padding:20px;">
-          <span class="weather-icon" style="font-size:24px;">☀</span>
+          <span id="out-weather-icon" class="weather-icon" style="font-size:24px;">⛅</span>
           <span class="muted-label" style="font-size:12px; color:var(--text-muted); display:block; margin-top:8px;">Suhu luar</span>
           <div class="weather-value" style="font-size:32px; font-weight:800; margin:6px 0;"><strong id="out-temp">--</strong><span style="font-size:16px; font-weight:600; color:var(--text-muted); margin-left:4px;">°C</span></div>
           <p id="out-condition" style="margin:0; font-size:12px; color:var(--text-muted);">Mengambil data cuaca</p>
         </article>
         <article class="weather-card" style="background:var(--panel); border:1px solid var(--panel-border); border-radius:16px; padding:20px;">
-          <span class="weather-icon" style="font-size:24px;">◌</span>
+          <span class="weather-icon" style="font-size:24px;">💧</span>
           <span class="muted-label" style="font-size:12px; color:var(--text-muted); display:block; margin-top:8px;">Kelembapan luar</span>
           <div class="weather-value" style="font-size:32px; font-weight:800; margin:6px 0;"><strong id="out-hum">--</strong><span style="font-size:16px; font-weight:600; color:var(--text-muted); margin-left:4px;">%</span></div>
           <p style="margin:0; font-size:12px; color:var(--text-muted);">Kelembapan relatif</p>
@@ -162,6 +162,26 @@
     `;
     weatherMount.appendChild(weatherPanel);
 
+    function decodeWeather(code) {
+  if (code === 0) return { icon: "☀️", text: "Cerah" };
+  if ([1, 2, 3].includes(code)) return { icon: "⛅", text: "Berawan" };
+  if ([45, 48].includes(code)) return { icon: "🌫️", text: "Berkabut" };
+  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { icon: "🌧️", text: "Hujan" };
+  if ([95, 96, 99].includes(code)) return { icon: "⛈️", text: "Badai Petir" };
+  return { icon: "🌤️", text: "Suhu udara 2 meter" };
+}
+
+function getAdminPin(forcePrompt = false) {
+  let pin = localStorage.getItem("smart_ac_pin") || "";
+  if (!pin || forcePrompt) {
+    const input = prompt("Masukkan PIN Akses Kontrol AC:");
+    if (input !== null) {
+      pin = input.trim();
+      localStorage.setItem("smart_ac_pin", pin);
+    }
+  }
+  return pin;
+}
     async function sendACCommandNow(isPowerAction = false, settingsOnly = false) {
       const mode = state.control === "manual" ? "manual" : "auto";
       const acMode = ["cool", "dry", "fan", "heat"].includes(state.mode) ? state.mode : "cool";
@@ -198,13 +218,13 @@
         const response = await fetch("/api/ac-command", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json", "x-admin-pin": getAdminPin()
           },
           body: JSON.stringify(payload),
           signal: controller.signal
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Permintaan gagal");
+        if (response.status === 401) { localStorage.removeItem("smart_ac_pin"); alert("PIN Akses salah! Silakan masukkan ulang PIN."); throw new Error("PIN salah"); } if (!response.ok) throw new Error(result.error || "Permintaan gagal");
         return true;
       } catch (error) {
         console.error("Gagal mengirim perintah:", error);
@@ -423,7 +443,7 @@
         $("out-temp").textContent = c.temperature_2m.toFixed(1);
         $("out-temp").dataset.value = String(c.temperature_2m);
         $("out-hum").textContent = c.relative_humidity_2m;
-        $("out-condition").textContent = "Suhu udara 2 meter";
+        const wInfo = decodeWeather(c.weather_code); if ($("out-weather-icon")) $("out-weather-icon").textContent = wInfo.icon; $("out-condition").textContent = wInfo.text;
         $("weather-indicator").textContent = "● Live";
         $("weather-time").textContent = "Data cuaca: " +
           new Date(c.time).toLocaleString("id-ID", {
@@ -483,7 +503,7 @@
           const res = await fetch("/api/ac-command", {
             method: "POST",
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type": "application/json", "x-admin-pin": getAdminPin()
             },
             body: JSON.stringify(payload)
           });
@@ -556,3 +576,4 @@
     document.addEventListener("DOMContentLoaded", init, { once: true });
   } else init();
 })();
+

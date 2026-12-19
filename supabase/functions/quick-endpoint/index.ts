@@ -171,7 +171,7 @@ async function merge(
   if (patch.reset_kwh === true) {
     update["est_kwh_bulan_ini"] = 0;
     update["est_biaya_bulan_ini"] = 0;
-    update["sisa_kwh_harian"] = update["sisa_kwh_bulanan"];
+    if (update["sisa_kwh_bulanan"] !== undefined) update["sisa_kwh_harian"] = update["sisa_kwh_bulanan"];
     update["reset_kwh"] = true;
   }
 
@@ -418,3 +418,4 @@ Deno.serve(async (req) => {
     }, 500);
   }
 });
+
