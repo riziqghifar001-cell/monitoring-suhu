@@ -1,6 +1,6 @@
 ﻿const $ = id => document.getElementById(id);
 
-const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_URL = "https://rcgcerurtrnfccrwcuns.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jatgzAXihteDe_0_0iCDhg_bJXTNVFX";
 const TABLE_URL = `${SUPABASE_URL}/rest/v1/sensor_readings`;
 
@@ -84,3 +84,4 @@ if (document.readyState === "loading") {
 } else {
   initDashboard();
 }
+
