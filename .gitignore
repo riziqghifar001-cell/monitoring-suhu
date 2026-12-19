@@ -5,3 +5,6 @@
 *.bak*
 project-snapshot.txt
 /firmware/v8-1/secrets.h
+
+.vercel/
+.vscode/
