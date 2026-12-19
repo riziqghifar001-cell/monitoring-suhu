@@ -68,7 +68,7 @@ const unsigned long READ_INTERVAL        = 2500UL;
 const unsigned long POST_INTERVAL        = 30000UL;
 const unsigned long POLL_INTERVAL        = 1000UL;
 const unsigned long LAPOR_INTERVAL       = 1500UL;
-const unsigned long WEATHER_INTERVAL     = 900000UL;
+const unsigned long WEATHER_INTERVAL     = 300000UL;
 const unsigned long WIFI_INTERVAL        = 10000UL;
 const unsigned long IR_MIN_INTERVAL      = 3000UL;
 const unsigned long AUTO_INTERVAL        = 10000UL;
@@ -921,7 +921,7 @@ void pollingPerintah() {
 bool perbaruiCuaca() {
   if (WiFi.status() != WL_CONNECTED) return false;
 
-  String url = "https://api.open-meteo.com/v1/forecast?latitude=-7.55&longitude=110.74&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FJakarta";
+  String url = "https://api.open-meteo.com/v1/forecast?latitude=-7.551&longitude=110.742&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FJakarta";
   WiFiClientSecure client;
   client.useBuiltinCACertBundle();
   HTTPClient http;

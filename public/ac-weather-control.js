@@ -410,8 +410,8 @@
       try {
         const url = new URL("https://api.open-meteo.com/v1/forecast");
         url.search = new URLSearchParams({
-          latitude: "-7.55",
-          longitude: "110.74",
+          latitude: "-7.551",
+          longitude: "110.742",
           current: "temperature_2m,relative_humidity_2m,weather_code",
           timezone: "Asia/Jakarta"
         });
@@ -429,7 +429,7 @@
           new Date(c.time).toLocaleString("id-ID", {
             timeZone: "Asia/Jakarta", day: "2-digit", month: "short",
             hour: "2-digit", minute: "2-digit"
-          }) + " WIB · cek tiap 60 detik";
+          }) + " WIB · cek tiap 5 menit";
         compare();
       } catch (err) {
         $("weather-indicator").textContent = "Tidak tersedia";
@@ -548,7 +548,7 @@
     loadACState();
     setInterval(loadACState, 5000);
     loadWeather();
-    setInterval(loadWeather, 60 * 1000);
+    setInterval(loadWeather, 5 * 60 * 1000);
     setInterval(compare, 5000);
   }
 
