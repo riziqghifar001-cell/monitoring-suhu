@@ -1,0 +1,7 @@
+﻿node_modules/
+.env
+.env.local
+.env*.local
+*.bak*
+project-snapshot.txt
+/firmware/v8-1/secrets.h
